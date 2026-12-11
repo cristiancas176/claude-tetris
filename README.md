@@ -43,6 +43,7 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Sistema de puntuación** clásico de Tetris (100 / 300 / 500 / 800 multiplicado por nivel).
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
 - **Pausa** y **Game Over** con opción de reinicio.
+- **Skins visuales** (Retro, Neon, Pastel y Pixel art): el selector del panel lateral cambia la apariencia sin recargar y se guarda en `localStorage`.
 - **Power-up bomba** (opcional, se elige en la pantalla de inicio antes de cada partida): con una probabilidad del 15 % cae una bomba de 1 celda que, al fijarse, destruye el área 3×3 a su alrededor. Suma 10 puntos por bloque destruido, multiplicado por el nivel.
 
 ---
@@ -89,6 +90,8 @@ Después abre `http://localhost:8000` en el navegador.
 | `P`       | Pausar / reanudar                 |
 
 El botón **Modo claro / Modo oscuro** del panel lateral cambia el tema (por defecto oscuro). La preferencia se guarda en `localStorage`.
+
+El selector **Skin** elige entre Retro, Neon, Pastel y Pixel art (clave `skin` en `localStorage`).
 
 ---
 
@@ -190,7 +193,7 @@ Algunos parámetros fáciles de tunear en `game.js`:
 | `COLS`         | Columnas del tablero                     | `10`                  |
 | `ROWS`         | Filas del tablero                        | `20`                  |
 | `BLOCK`        | Tamaño en píxeles de cada celda          | `30`                  |
-| `COLORS`       | Paleta de colores por tipo de pieza      | 8 colores             |
+| `SKINS`        | Skins: paleta (`colors`), `grid`, fondo y `drawCell` | 4 skins    |
 | `BOMB_CHANCE`  | Probabilidad de que salga una bomba      | `0.15`                |
 | `LINE_SCORES`  | Puntos por 1, 2, 3 o 4 líneas eliminadas | `[0,100,300,500,800]` |
 | `dropInterval` | Velocidad inicial de caída en ms         | `1000`                |
