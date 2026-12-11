@@ -236,3 +236,29 @@ kbd {
 #theme-toggle:hover {
   border-color: var(--accent);
 }
+
+/* ---- Selector de skin ---- */
+.skin-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#skin-select {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+#skin-select option {
+  background: var(--canvas-bg);
+  color: var(--text);
+}
+
+#skin-select:hover {
+  border-color: var(--accent);
+}
