@@ -4,6 +4,9 @@ const COLS = 10;
 const ROWS = 20;
 const BLOCK = 30;
 
+const BOMB = 8;
+const BOMB_CHANCE = 0.15;
+
 const COLORS = [
   null,
   '#4dd0e1', // I - cyan
@@ -13,6 +16,7 @@ const COLORS = [
   '#e57373', // Z - red
   '#90caf9', // J - pale blue
   '#ffb74d', // L - orange
+  '#ff5252', // bomba
 ];
 
 const PIECES = [
@@ -24,6 +28,7 @@ const PIECES = [
   [[5,5,0],[0,5,5],[0,0,0]],                  // Z
   [[6,0,0],[6,6,6],[0,0,0]],                  // J
   [[0,0,7],[7,7,7],[0,0,0]],                  // L
+  [[BOMB]],                                    // bomba: no sale en el sorteo normal
 ];
 
 const GRID_COLORS = { dark: '#22222e', light: '#e2e4ee' };
@@ -42,9 +47,16 @@ const overlayTitle = document.getElementById('overlay-title');
 const overlayScore = document.getElementById('overlay-score');
 const restartBtn = document.getElementById('restart-btn');
 const themeBtn = document.getElementById('theme-toggle');
+const startScreen = document.getElementById('start-screen');
+const startBtn = document.getElementById('start-btn');
+const bombsToggle = document.getElementById('bombs-toggle');
 
 // El tema es una preferencia, no estado de partida: init() no lo reinicia.
 let theme = 'dark';
+
+// Los fija la pantalla de inicio, antes de init()
+let bombsEnabled = false;
+let waitingStart = true;
 
 let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
 
@@ -53,7 +65,9 @@ function createBoard() {
 }
 
 function randomPiece() {
-  const type = Math.floor(Math.random() * 7) + 1;
+  const type = bombsEnabled && Math.random() < BOMB_CHANCE
+    ? BOMB
+    : Math.floor(Math.random() * 7) + 1;
   const shape = PIECES[type].map(row => [...row]);
   return { type, shape, x: Math.floor(COLS / 2) - Math.floor(shape[0].length / 2), y: 0 };
 }
@@ -99,6 +113,18 @@ function merge() {
         board[current.y + r][current.x + c] = current.shape[r][c];
 }
 
+// Destruye el área 3x3 centrada en (cx, cy)
+function explode(cx, cy) {
+  let destroyed = 0;
+  for (let r = Math.max(0, cy - 1); r <= Math.min(ROWS - 1, cy + 1); r++)
+    for (let c = Math.max(0, cx - 1); c <= Math.min(COLS - 1, cx + 1); c++)
+      if (board[r][c]) {
+        board[r][c] = 0;
+        destroyed++;
+      }
+  score += destroyed * 10 * level;
+}
+
 function clearLines() {
   let cleared = 0;
   for (let r = ROWS - 1; r >= 0; r--) {
@@ -142,8 +168,13 @@ function softDrop() {
 }
 
 function lockPiece() {
-  merge();
+  if (current.type === BOMB) {
+    explode(current.x, current.y);
+  } else {
+    merge();
+  }
   clearLines();
+  updateHUD();
   spawn();
 }
 
@@ -167,11 +198,37 @@ function drawBlock(context, x, y, colorIndex, size, alpha) {
   const color = COLORS[colorIndex];
   context.globalAlpha = alpha ?? 1;
   context.fillStyle = color;
+  if (colorIndex === BOMB) {
+    drawBomb(context, x, y, size);
+    context.globalAlpha = 1;
+    return;
+  }
   context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
   // highlight
   context.fillStyle = 'rgba(255,255,255,0.12)';
   context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
   context.globalAlpha = 1;
+}
+
+// Usa el fillStyle y globalAlpha que deja drawBlock()
+function drawBomb(context, x, y, size) {
+  const cx = x * size + size / 2;
+  const cy = y * size + size / 2 + 2;
+  context.beginPath();
+  context.arc(cx, cy, size / 2 - 4, 0, Math.PI * 2);
+  context.fill();
+  // brillo
+  context.fillStyle = 'rgba(255,255,255,0.5)';
+  context.beginPath();
+  context.arc(cx - size / 8, cy - size / 8, size / 12, 0, Math.PI * 2);
+  context.fill();
+  // mecha
+  context.strokeStyle = '#ffb74d';
+  context.lineWidth = 2;
+  context.beginPath();
+  context.moveTo(cx, cy - size / 2 + 4);
+  context.quadraticCurveTo(cx + 2, cy - size / 2, cx + 7, cy - size / 2);
+  context.stroke();
 }
 
 function drawGrid() {
@@ -285,7 +342,15 @@ function init() {
   animId = requestAnimationFrame(loop);
 }
 
+function showStartScreen() {
+  waitingStart = true;
+  cancelAnimationFrame(animId);
+  overlay.classList.add('hidden');
+  startScreen.classList.remove('hidden');
+}
+
 document.addEventListener('keydown', e => {
+  if (waitingStart) return;
   if (e.code === 'KeyP') { togglePause(); return; }
   if (paused || gameOver) return;
   switch (e.code) {
@@ -310,7 +375,15 @@ document.addEventListener('keydown', e => {
   updateHUD();
 });
 
-restartBtn.addEventListener('click', init);
+restartBtn.addEventListener('click', showStartScreen);
+
+startBtn.addEventListener('click', () => {
+  bombsEnabled = bombsToggle.checked;
+  waitingStart = false;
+  startScreen.classList.add('hidden');
+  startBtn.blur(); // evita que Space reactive el botón
+  init();
+});
 
 function setTheme(t) {
   theme = t;
@@ -333,4 +406,4 @@ try {
   if (localStorage.getItem('theme') === 'light') setTheme('light');
 } catch (e) { /* se queda en oscuro */ }
 
-init();
+showStartScreen();

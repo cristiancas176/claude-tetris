@@ -20,8 +20,9 @@ Changes are verified by playing the game in a browser. `node --check game.js` is
 
 All logic lives in `game.js`, loaded as a classic script (not a module) at the end of `<body>`. It looks up DOM elements by id at load time and calls `init()` immediately, so ids in `index.html` and the script must stay in sync.
 
-- **State** is a set of module-level `let` variables (`board`, `current`, `next`, `score`, `level`, `paused`, `gameOver`, `animId`, ...). `init()` resets all of them and is also the restart handler, so any new state must be reset there.
+- **State** is a set of module-level `let` variables (`board`, `current`, `next`, `score`, `level`, `paused`, `gameOver`, `animId`, ...). `init()` resets all of them, so any new per-game state must be reset there. It runs from the start button: load and restart both go through `showStartScreen()`, which sets `waitingStart` (input is ignored meanwhile) and where `bombsEnabled` is chosen.
 - **Piece type, color and cell value are the same number.** `PIECES[n]` is a square matrix filled with `n`, `COLORS[n]` is its color, and `board[r][c]` stores `0` or `n`. Adding a piece means updating `PIECES`, `COLORS` and the hard-coded `7` in `randomPiece()`.
+- **Bomb power-up:** type `8` (`BOMB`) is outside the normal `1..7` draw: `randomPiece()` returns it with probability `BOMB_CHANCE` when `bombsEnabled`. `lockPiece()` calls `explode()` instead of `merge()` for it, so it never lands in `board`, and `drawBlock()` renders it as a circle.
 - **Collision** goes through `collide(shape, ox, oy)` for movement, rotation (`tryRotate` wall kicks), gravity, ghost projection and game-over detection.
 - **Piece lifecycle:** `lockPiece()` → `merge()` → `clearLines()` → `spawn()`; `spawn()` calls `endGame()` if the new piece already collides. `lockPiece()` is reached from the `requestAnimationFrame` loop, soft drop and hard drop.
 - **Loop control:** `loop()` schedules the next frame unconditionally after running. `endGame()` and `togglePause()` can only cancel an already scheduled frame, so when `endGame()` is triggered from inside `loop()` (via gravity), the cancel does not stop it.
