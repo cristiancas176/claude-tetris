@@ -185,7 +185,25 @@ kbd {
   color: var(--accent);
 }
 
-#restart-btn {
+.start-title {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  color: var(--accent);
+}
+
+.power-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text);
+  cursor: pointer;
+  accent-color: var(--accent);
+}
+
+#restart-btn,
+#start-btn {
   margin-top: 8px;
   background: var(--accent);
   color: var(--btn-text);
@@ -199,7 +217,8 @@ kbd {
   transition: background 0.15s;
 }
 
-#restart-btn:hover {
+#restart-btn:hover,
+#start-btn:hover {
   background: var(--accent-hover);
 }
 
