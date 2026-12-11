@@ -60,6 +60,11 @@ jobs:
                ## Cómo verificar
                ## Preguntas abiertas
 
+               El contenido de este archivo se publica como comentario en el issue, así que escríbelo en
+               Markdown compatible con GitHub (GitHub Flavored Markdown): encabezados, listas, tablas y
+               bloques de código con el lenguaje indicado (por ejemplo ```js). No uses HTML ni sintaxis
+               que GitHub no interprete, y no envuelvas todo el documento en un bloque de código.
+
             El diagnóstico se usará después para implementar la solución: sé concreto y distingue lo que
             comprobaste en el código de lo que es una hipótesis. No modifiques ningún archivo del proyecto
             y no publiques comentarios; el workflow publica el contenido de `triage-diagnosis.md`.
