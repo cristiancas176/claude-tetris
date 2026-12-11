@@ -46,6 +46,7 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Game Over** con opción de reinicio.
 - **Skins visuales** (Retro, Neon, Pastel y Pixel art): el selector del panel lateral cambia la apariencia sin recargar y se guarda en `localStorage`.
 - **Power-up bomba** (opcional, se elige en la pantalla de inicio antes de cada partida): con una probabilidad del 15 % cae una bomba de 1 celda que, al fijarse, destruye el área 3×3 a su alrededor. Suma 10 puntos por bloque destruido, multiplicado por el nivel.
+- **Tabla de récords local**: top 5 en `localStorage` (clave `tetris-highscores`) con nombre (hasta 12 caracteres, se pide al terminar si entras en el top), visible en la pantalla de inicio y en Game Over con tu puntuación resaltada. También guarda el mejor combo (piezas seguidas que completan líneas) y el máximo de líneas, y un botón "Borrar récords" los reinicia.
 
 ---
 
