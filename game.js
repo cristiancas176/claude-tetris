@@ -50,6 +50,12 @@ const themeBtn = document.getElementById('theme-toggle');
 const startScreen = document.getElementById('start-screen');
 const startBtn = document.getElementById('start-btn');
 const bombsToggle = document.getElementById('bombs-toggle');
+const pauseMenu = document.getElementById('pause-menu');
+const resumeBtn = document.getElementById('resume-btn');
+const pauseRestartBtn = document.getElementById('pause-restart-btn');
+const controlsBtn = document.getElementById('controls-btn');
+const pauseControls = document.getElementById('pause-controls');
+const startLevelSelect = document.getElementById('start-level');
 
 // El tema es una preferencia, no estado de partida: init() no lo reinicia.
 let theme = 'dark';
@@ -57,6 +63,11 @@ let theme = 'dark';
 // Los fija la pantalla de inicio, antes de init()
 let bombsEnabled = false;
 let waitingStart = true;
+
+// Preferencia del menú de pausa: se aplica en la próxima init(); init() no la reinicia.
+let startLevel = 1;
+
+const levelInterval = lv => Math.max(100, 1000 - (lv - 1) * 90);
 
 let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
 
@@ -138,8 +149,8 @@ function clearLines() {
   if (cleared) {
     lines += cleared;
     score += (LINE_SCORES[cleared] || 0) * level;
-    level = Math.floor(lines / 10) + 1;
-    dropInterval = Math.max(100, 1000 - (level - 1) * 90);
+    level = Math.max(startLevel, Math.floor(lines / 10) + 1);
+    dropInterval = levelInterval(level);
     updateHUD();
   }
 }
@@ -297,13 +308,16 @@ function togglePause() {
   if (gameOver) return;
   paused = !paused;
   if (!paused) {
+    pauseMenu.classList.add('hidden');
     lastTime = performance.now();
     loop(lastTime);
   } else {
     cancelAnimationFrame(animId);
-    overlayTitle.textContent = 'PAUSA';
-    overlayScore.textContent = '';
-    overlay.classList.remove('hidden');
+    // el selector refleja el nivel inicial guardado; los controles empiezan ocultos
+    startLevelSelect.value = String(startLevel);
+    pauseControls.classList.add('hidden');
+    controlsBtn.setAttribute('aria-expanded', 'false');
+    pauseMenu.classList.remove('hidden');
   }
 }
 
@@ -328,16 +342,17 @@ function init() {
   board = createBoard();
   score = 0;
   lines = 0;
-  level = 1;
+  level = startLevel;
   paused = false;
   gameOver = false;
-  dropInterval = 1000;
+  dropInterval = levelInterval(level);
   dropAccum = 0;
   lastTime = performance.now();
   next = randomPiece();
   spawn();
   updateHUD();
   overlay.classList.add('hidden');
+  pauseMenu.classList.add('hidden');
   cancelAnimationFrame(animId);
   animId = requestAnimationFrame(loop);
 }
@@ -346,12 +361,18 @@ function showStartScreen() {
   waitingStart = true;
   cancelAnimationFrame(animId);
   overlay.classList.add('hidden');
+  pauseMenu.classList.add('hidden');
   startScreen.classList.remove('hidden');
 }
 
 document.addEventListener('keydown', e => {
   if (waitingStart) return;
-  if (e.code === 'KeyP') { togglePause(); return; }
+  if (e.code === 'KeyP' || e.code === 'Escape') {
+    // Esc dentro del desplegable de nivel solo lo cierra; las repeticiones no alternan la pausa
+    if (e.repeat || e.target === startLevelSelect) return;
+    togglePause();
+    return;
+  }
   if (paused || gameOver) return;
   switch (e.code) {
     case 'ArrowLeft':
@@ -376,6 +397,28 @@ document.addEventListener('keydown', e => {
 });
 
 restartBtn.addEventListener('click', showStartScreen);
+
+resumeBtn.addEventListener('click', () => {
+  resumeBtn.blur(); // evita que Space reactive el botón
+  if (paused) togglePause();
+});
+
+// Nueva partida con las mismas opciones, sin pasar por la pantalla de inicio
+pauseRestartBtn.addEventListener('click', () => {
+  pauseRestartBtn.blur();
+  init();
+});
+
+controlsBtn.addEventListener('click', () => {
+  const hidden = pauseControls.classList.toggle('hidden');
+  controlsBtn.setAttribute('aria-expanded', String(!hidden));
+  controlsBtn.blur();
+});
+
+startLevelSelect.addEventListener('change', () => {
+  startLevel = Number(startLevelSelect.value) || 1;
+  startLevelSelect.blur(); // evita que las flechas cambien el valor al volver
+});
 
 startBtn.addEventListener('click', () => {
   bombsEnabled = bombsToggle.checked;

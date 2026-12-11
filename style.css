@@ -203,7 +203,10 @@ kbd {
 }
 
 #restart-btn,
-#start-btn {
+#start-btn,
+#resume-btn,
+#pause-restart-btn,
+#controls-btn {
   margin-top: 8px;
   background: var(--accent);
   color: var(--btn-text);
@@ -218,8 +221,50 @@ kbd {
 }
 
 #restart-btn:hover,
-#start-btn:hover {
+#start-btn:hover,
+#resume-btn:hover,
+#pause-restart-btn:hover,
+#controls-btn:hover {
   background: var(--accent-hover);
+}
+
+/* ---- Menú de pausa ---- */
+#pause-menu .overlay-box > p:first-child {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  color: var(--accent);
+}
+
+#pause-menu button {
+  margin-top: 0;
+  min-width: 160px;
+}
+
+.pause-controls {
+  list-style: none;
+  font-size: 13px;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pause-controls.hidden {
+  display: none;
+}
+
+#start-level {
+  background: var(--kbd-bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+
+.pause-note {
+  font-size: 11px;
+  color: var(--kbd-text);
 }
 
 /* ---- Selector de tema ---- */
