@@ -54,7 +54,9 @@
           <input type="checkbox" id="bombs-toggle" />
           Activar bombas 💣 (destruyen 3x3)
         </label>
+        <div id="start-records" class="records"></div>
         <button id="start-btn" type="button">Jugar</button>
+        <button id="reset-records-btn" type="button" class="link-btn">Borrar récords</button>
       </div>
     </div>
 
@@ -62,6 +64,11 @@
       <div class="overlay-box">
         <p id="overlay-title">GAME OVER</p>
         <p id="overlay-score"></p>
+        <div id="name-entry" class="name-entry hidden">
+          <input id="name-input" type="text" maxlength="12" placeholder="Tu nombre" autocomplete="off" />
+          <button id="save-btn" type="button">Guardar</button>
+        </div>
+        <div id="overlay-records" class="records hidden"></div>
         <button id="restart-btn">Reiniciar</button>
       </div>
     </div>
