@@ -24,6 +24,7 @@ Implementación del clásico **Tetris** en JavaScript vanilla, usando HTML5 Canv
     - [Flujo del juego](#flujo-del-juego)
   - [Tecnologías](#tecnologías)
   - [Estructura del proyecto](#estructura-del-proyecto)
+  - [Triage automático de issues](#triage-automático-de-issues)
   - [Personalización](#personalización)
   - [Licencia](#licencia)
 
@@ -161,6 +162,17 @@ Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara
 ├── game.js         # Toda la lógica del Tetris (~300 líneas)
 └── README.md
 ```
+
+---
+
+## Triage automático de issues
+
+Al abrir un issue, o al editar su título o descripción, el workflow [`claude-issue-triage.yml`](.github/workflows/claude-issue-triage.yml):
+
+1. Asigna un label de tipo, uno o dos de área (`area: ...`) y uno de prioridad (`priority: ...`).
+2. Publica un comentario con el diagnóstico técnico, que se actualiza en cada edición.
+
+Usa el secret `CLAUDE_CODE_OAUTH_TOKEN` del repositorio. Solo se ejecuta para issues de usuarios con permiso de escritura.
 
 ---
 

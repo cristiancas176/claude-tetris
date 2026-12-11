@@ -1,0 +1,36 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project
+
+Tetris in vanilla JavaScript on HTML5 Canvas. No dependencies, `package.json`, bundler, linter or tests; keep it that way unless asked otherwise. `README.md`, the UI text and `<html lang>` are in Spanish (some HUD labels such as `SCORE` and `NEXT` are in English).
+
+## Running
+
+There is no build step. Open `index.html` directly (`start index.html` on Windows) or serve the folder statically:
+
+```bash
+python -m http.server 8000   # or: npx serve .
+```
+
+Changes are verified by playing the game in a browser. `node --check game.js` is a quick syntax check.
+
+## Architecture
+
+All logic lives in `game.js`, loaded as a classic script (not a module) at the end of `<body>`. It looks up DOM elements by id at load time and calls `init()` immediately, so ids in `index.html` and the script must stay in sync.
+
+- **State** is a set of module-level `let` variables (`board`, `current`, `next`, `score`, `level`, `paused`, `gameOver`, `animId`, ...). `init()` resets all of them and is also the restart handler, so any new state must be reset there.
+- **Piece type, color and cell value are the same number.** `PIECES[n]` is a square matrix filled with `n`, `COLORS[n]` is its color, and `board[r][c]` stores `0` or `n`. Adding a piece means updating `PIECES`, `COLORS` and the hard-coded `7` in `randomPiece()`.
+- **Collision** goes through `collide(shape, ox, oy)` for movement, rotation (`tryRotate` wall kicks), gravity, ghost projection and game-over detection.
+- **Piece lifecycle:** `lockPiece()` → `merge()` → `clearLines()` → `spawn()`; `spawn()` calls `endGame()` if the new piece already collides. `lockPiece()` is reached from the `requestAnimationFrame` loop, soft drop and hard drop.
+- **Loop control:** `loop()` schedules the next frame unconditionally after running. `endGame()` and `togglePause()` can only cancel an already scheduled frame, so when `endGame()` is triggered from inside `loop()` (via gravity), the cancel does not stop it.
+- **Rendering:** `draw()` repaints the whole board every frame; the next-piece canvas is redrawn only in `spawn()`. The HUD is not bound to state: call `updateHUD()` after changing score, lines or level.
+- **Overlay:** pause and game over share `#overlay` (including the restart button), toggled with the `hidden` class.
+
+## Coupled values
+
+- `COLS`, `ROWS` and `BLOCK` must match the `width`/`height` of `<canvas id="board">` in `index.html` (`COLS × BLOCK` by `ROWS × BLOCK`).
+- `#next-canvas` is 120×120, which assumes the 4×4 grid of 30px cells hard-coded in `drawNext()`.
+- Initial speed is set by `dropInterval = 1000` in `init()`, and the per-level formula in `clearLines()` repeats that base.
+- Controls are documented in three places: the `keydown` handler, the panel in `index.html` and the table in `README.md`.
