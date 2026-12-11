@@ -7,6 +7,9 @@ const BLOCK = 30;
 const BOMB = 8;
 const BOMB_CHANCE = 0.15;
 
+const CHALLENGE_LINES = 40;
+const CHALLENGE_TIME = 120000; // ms
+
 const COLORS = [
   null,
   '#4dd0e1', // I - cyan
@@ -50,15 +53,19 @@ const themeBtn = document.getElementById('theme-toggle');
 const startScreen = document.getElementById('start-screen');
 const startBtn = document.getElementById('start-btn');
 const bombsToggle = document.getElementById('bombs-toggle');
+const challengeToggle = document.getElementById('challenge-toggle');
+const timeSection = document.getElementById('time-section');
+const timeEl = document.getElementById('time');
 
 // El tema es una preferencia, no estado de partida: init() no lo reinicia.
 let theme = 'dark';
 
 // Los fija la pantalla de inicio, antes de init()
 let bombsEnabled = false;
+let challengeMode = false;
 let waitingStart = true;
 
-let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
+let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId, timeLeft;
 
 function createBoard() {
   return Array.from({ length: ROWS }, () => new Array(COLS).fill(0));
@@ -141,6 +148,10 @@ function clearLines() {
     level = Math.floor(lines / 10) + 1;
     dropInterval = Math.max(100, 1000 - (level - 1) * 90);
     updateHUD();
+    if (challengeMode && lines >= CHALLENGE_LINES) {
+      endGame('¡DESAFÍO COMPLETADO!',
+        `Tiempo: ${formatTime(CHALLENGE_TIME - timeLeft)} · Puntuación: ${score.toLocaleString()}`);
+    }
   }
 }
 
@@ -175,6 +186,7 @@ function lockPiece() {
   }
   clearLines();
   updateHUD();
+  if (gameOver) return; // desafío completado
   spawn();
 }
 
@@ -187,10 +199,17 @@ function spawn() {
   drawNext();
 }
 
+// Redondea hacia arriba: no muestra 0:00 mientras quede tiempo
+function formatTime(ms) {
+  const total = Math.ceil(ms / 1000);
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+}
+
 function updateHUD() {
   scoreEl.textContent = score.toLocaleString();
-  linesEl.textContent = lines;
+  linesEl.textContent = challengeMode ? `${lines} / ${CHALLENGE_LINES}` : lines;
   levelEl.textContent = level;
+  timeEl.textContent = formatTime(timeLeft);
 }
 
 function drawBlock(context, x, y, colorIndex, size, alpha) {
@@ -284,12 +303,12 @@ function drawNext() {
       drawBlock(nextCtx, offX + c, offY + r, shape[r][c], NB);
 }
 
-function endGame() {
+function endGame(title = 'GAME OVER', detail = `Puntuación: ${score.toLocaleString()}`) {
   gameOver = true;
   cancelAnimationFrame(animId);
   draw(); // muestra el tablero final, incluida la última pieza fijada
-  overlayTitle.textContent = 'GAME OVER';
-  overlayScore.textContent = `Puntuación: ${score.toLocaleString()}`;
+  overlayTitle.textContent = title;
+  overlayScore.textContent = detail;
   overlay.classList.remove('hidden');
 }
 
@@ -310,6 +329,16 @@ function togglePause() {
 function loop(ts) {
   const dt = ts - lastTime;
   lastTime = ts;
+  if (challengeMode) {
+    // el primer frame puede traer un dt negativo
+    timeLeft = Math.max(0, timeLeft - Math.max(0, dt));
+    updateHUD();
+    if (timeLeft === 0) {
+      endGame('TIEMPO AGOTADO',
+        `Líneas: ${lines} / ${CHALLENGE_LINES} · Puntuación: ${score.toLocaleString()}`);
+      return;
+    }
+  }
   dropAccum += dt;
   if (dropAccum >= dropInterval) {
     dropAccum = 0;
@@ -333,6 +362,7 @@ function init() {
   gameOver = false;
   dropInterval = 1000;
   dropAccum = 0;
+  timeLeft = CHALLENGE_TIME;
   lastTime = performance.now();
   next = randomPiece();
   spawn();
@@ -379,6 +409,8 @@ restartBtn.addEventListener('click', showStartScreen);
 
 startBtn.addEventListener('click', () => {
   bombsEnabled = bombsToggle.checked;
+  challengeMode = challengeToggle.checked;
+  timeSection.classList.toggle('hidden', !challengeMode);
   waitingStart = false;
   startScreen.classList.add('hidden');
   startBtn.blur(); // evita que Space reactive el botón

@@ -44,6 +44,7 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
 - **Pausa** y **Game Over** con opción de reinicio.
 - **Power-up bomba** (opcional, se elige en la pantalla de inicio antes de cada partida): con una probabilidad del 15 % cae una bomba de 1 celda que, al fijarse, destruye el área 3×3 a su alrededor. Suma 10 puntos por bloque destruido, multiplicado por el nivel.
+- **Modo desafío** (opcional, se elige en la pantalla de inicio): limpia 40 líneas en 2 minutos. El panel muestra la cuenta atrás (`TIME`), que se detiene en pausa. Se gana al llegar a las 40 líneas y se pierde si se agota el tiempo o las piezas llegan arriba. Se puede combinar con las bombas.
 
 ---
 
@@ -101,7 +102,7 @@ El juego se compone de tres archivos que cooperan:
 Define la estructura visual:
 
 - Un `<canvas id="board">` de **300 × 600** píxeles donde se renderiza el tablero.
-- Un panel lateral con `SCORE`, `LINES`, `LEVEL`, vista de la siguiente pieza y la lista de controles.
+- Un panel lateral con `SCORE`, `LINES`, `LEVEL`, `TIME` (solo en modo desafío), vista de la siguiente pieza y la lista de controles.
 - Un overlay para los estados **PAUSA** y **GAME OVER**.
 
 ### 2. `style.css`
@@ -192,6 +193,8 @@ Algunos parámetros fáciles de tunear en `game.js`:
 | `BLOCK`        | Tamaño en píxeles de cada celda          | `30`                  |
 | `COLORS`       | Paleta de colores por tipo de pieza      | 8 colores             |
 | `BOMB_CHANCE`  | Probabilidad de que salga una bomba      | `0.15`                |
+| `CHALLENGE_LINES` | Líneas a limpiar en el modo desafío   | `40`                  |
+| `CHALLENGE_TIME`  | Duración del modo desafío en ms       | `120000`              |
 | `LINE_SCORES`  | Puntos por 1, 2, 3 o 4 líneas eliminadas | `[0,100,300,500,800]` |
 | `dropInterval` | Velocidad inicial de caída en ms         | `1000`                |
 
