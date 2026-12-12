@@ -42,11 +42,8 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Vista previa** de la siguiente pieza.
 - **Sistema de puntuación** clásico de Tetris (100 / 300 / 500 / 800 multiplicado por nivel).
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
-- **Menú de pausa** (`P` o `Esc`): Reanudar, Reiniciar (sin volver a la pantalla de inicio), Ver controles y selector de **Nivel inicial** (1–10) para la próxima partida. Los controles del juego se ignoran mientras está abierto.
-- **Game Over** con opción de reinicio.
-- **Skins visuales** (Retro, Neon, Pastel y Pixel art): el selector del panel lateral cambia la apariencia sin recargar y se guarda en `localStorage`.
+- **Pausa** y **Game Over** con opción de reinicio.
 - **Power-up bomba** (opcional, se elige en la pantalla de inicio antes de cada partida): con una probabilidad del 15 % cae una bomba de 1 celda que, al fijarse, destruye el área 3×3 a su alrededor. Suma 10 puntos por bloque destruido, multiplicado por el nivel.
-- **Tabla de récords local**: top 5 en `localStorage` (clave `tetris-highscores`) con nombre (hasta 12 caracteres, se pide al terminar si entras en el top), visible en la pantalla de inicio y en Game Over con tu puntuación resaltada. También guarda el mejor combo (piezas seguidas que completan líneas) y el máximo de líneas, y un botón "Borrar récords" los reinicia.
 
 ---
 
@@ -89,11 +86,9 @@ Después abre `http://localhost:8000` en el navegador.
 | `↑` o `X` | Rotar la pieza en sentido horario |
 | `↓`       | Soft drop (bajar más rápido)      |
 | `Espacio` | Hard drop (caída instantánea)     |
-| `P` / `Esc` | Pausar / reanudar               |
+| `P`       | Pausar / reanudar                 |
 
 El botón **Modo claro / Modo oscuro** del panel lateral cambia el tema (por defecto oscuro). La preferencia se guarda en `localStorage`.
-
-El selector **Skin** elige entre Retro, Neon, Pastel y Pixel art (clave `skin` en `localStorage`).
 
 ---
 
@@ -107,7 +102,7 @@ Define la estructura visual:
 
 - Un `<canvas id="board">` de **300 × 600** píxeles donde se renderiza el tablero.
 - Un panel lateral con `SCORE`, `LINES`, `LEVEL`, vista de la siguiente pieza y la lista de controles.
-- Un menú de pausa (`#pause-menu`) y un overlay de **GAME OVER**.
+- Un overlay para los estados **PAUSA** y **GAME OVER**.
 
 ### 2. `style.css`
 
@@ -195,7 +190,7 @@ Algunos parámetros fáciles de tunear en `game.js`:
 | `COLS`         | Columnas del tablero                     | `10`                  |
 | `ROWS`         | Filas del tablero                        | `20`                  |
 | `BLOCK`        | Tamaño en píxeles de cada celda          | `30`                  |
-| `SKINS`        | Skins: paleta (`colors`), `grid`, fondo y `drawCell` | 4 skins    |
+| `COLORS`       | Paleta de colores por tipo de pieza      | 8 colores             |
 | `BOMB_CHANCE`  | Probabilidad de que salga una bomba      | `0.15`                |
 | `LINE_SCORES`  | Puntos por 1, 2, 3 o 4 líneas eliminadas | `[0,100,300,500,800]` |
 | `dropInterval` | Velocidad inicial de caída en ms         | `1000`                |
