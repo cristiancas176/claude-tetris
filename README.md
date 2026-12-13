@@ -90,6 +90,8 @@ Después abre `http://localhost:8000` en el navegador.
 
 El botón **Modo claro / Modo oscuro** del panel lateral cambia el tema (por defecto oscuro). La preferencia se guarda en `localStorage`.
 
+El selector **SKIN** del panel cambia la apariencia de los bloques sin recargar: **Retro** (colores planos), **Neon** (fondo negro con brillo `shadowBlur`), **Pastel** (colores suaves y bordes redondeados) y **Pixel art** (textura de píxeles). La preferencia se guarda en `localStorage` (`skin`).
+
 ---
 
 ## Cómo funciona

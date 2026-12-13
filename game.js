@@ -33,6 +33,31 @@ const PIECES = [
 
 const GRID_COLORS = { dark: '#22222e', light: '#e2e4ee' };
 
+// Cada skin define su paleta (mismos índices que COLORS) y su función de dibujo
+// de bloque. `grid` opcional fuerza el color de la cuadrícula en cualquier tema.
+const SKINS = {
+  retro: { label: 'Retro', colors: COLORS, drawCell: drawCellRetro },
+  neon: {
+    label: 'Neon',
+    colors: [null, '#00f0ff', '#fff200', '#d400ff', '#39ff14', '#ff1744', '#2979ff', '#ff9100', '#ff0055'],
+    drawCell: drawCellNeon,
+    grid: '#16162a',
+  },
+  pastel: {
+    label: 'Pastel',
+    colors: [null, '#a8e6ef', '#fff1b8', '#d9b8f0', '#b9eac0', '#f7b9b9', '#b8d4f5', '#fbd3a5', '#f59ab0'],
+    drawCell: drawCellPastel,
+  },
+  pixel: {
+    label: 'Pixel art',
+    colors: [null, '#29b6d6', '#f2c230', '#9c3fb5', '#4caf50', '#d84343', '#3f78d6', '#e67e22', '#c62828'],
+    drawCell: drawCellPixel,
+  },
+};
+
+// El skin es una preferencia, no estado de partida: init() no lo reinicia.
+let skin = 'retro';
+
 const LINE_SCORES = [0, 100, 300, 500, 800];
 
 const RECORDS_KEY = 'tetris-records';
@@ -114,6 +139,7 @@ const resetRecordsBtn = document.getElementById('reset-records-btn');
 const recordForm = document.getElementById('record-form');
 const recordName = document.getElementById('record-name');
 const overRecords = document.getElementById('over-records');
+const skinSelect = document.getElementById('skin-select');
 
 // El tema es una preferencia, no estado de partida: init() no lo reinicia.
 let theme = 'dark';
@@ -270,19 +296,71 @@ function updateHUD() {
 
 function drawBlock(context, x, y, colorIndex, size, alpha) {
   if (!colorIndex) return;
-  const color = COLORS[colorIndex];
+  const sk = SKINS[skin];
+  const color = sk.colors[colorIndex];
   context.globalAlpha = alpha ?? 1;
   context.fillStyle = color;
   if (colorIndex === BOMB) {
+    if (skin === 'neon') { context.shadowColor = color; context.shadowBlur = 14; }
     drawBomb(context, x, y, size);
+    context.shadowBlur = 0;
     context.globalAlpha = 1;
     return;
   }
-  context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
-  // highlight
-  context.fillStyle = 'rgba(255,255,255,0.12)';
-  context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
+  sk.drawCell(context, x * size, y * size, size, color);
+  context.shadowBlur = 0;
   context.globalAlpha = 1;
+}
+
+function drawCellRetro(context, px, py, size, color) {
+  context.fillStyle = color;
+  context.fillRect(px + 1, py + 1, size - 2, size - 2);
+  context.fillStyle = 'rgba(255,255,255,0.12)';
+  context.fillRect(px + 1, py + 1, size - 2, 4);
+}
+
+function drawCellNeon(context, px, py, size, color) {
+  context.fillStyle = 'rgba(0,0,0,0.85)';
+  context.fillRect(px + 2, py + 2, size - 4, size - 4);
+  context.shadowColor = color;
+  context.shadowBlur = 14;
+  context.strokeStyle = color;
+  context.lineWidth = 2;
+  context.strokeRect(px + 3, py + 3, size - 6, size - 6);
+  context.fillStyle = color;
+  context.globalAlpha *= 0.35;
+  context.fillRect(px + 6, py + 6, size - 12, size - 12);
+}
+
+function drawCellPastel(context, px, py, size, color) {
+  const r = size * 0.28;
+  context.fillStyle = color;
+  context.beginPath();
+  context.roundRect(px + 1.5, py + 1.5, size - 3, size - 3, r);
+  context.fill();
+  context.fillStyle = 'rgba(255,255,255,0.45)';
+  context.beginPath();
+  context.roundRect(px + 5, py + 5, size - 14, size * 0.18, size * 0.09);
+  context.fill();
+}
+
+function drawCellPixel(context, px, py, size, color) {
+  const u = size / 6; // rejilla de 6x6 "píxeles" por bloque
+  context.fillStyle = color;
+  context.fillRect(px, py, size, size);
+  // borde oscuro
+  context.fillStyle = 'rgba(0,0,0,0.45)';
+  context.fillRect(px, py, size, u / 2 + 1);
+  context.fillRect(px, py + size - u / 2 - 1, size, u / 2 + 1);
+  context.fillRect(px, py, u / 2 + 1, size);
+  context.fillRect(px + size - u / 2 - 1, py, u / 2 + 1, size);
+  // textura: damero de píxeles claros y oscuros dentro del borde
+  for (let i = 1; i < 5; i++)
+    for (let j = 1; j < 5; j++) {
+      if ((i + j) % 2) continue;
+      context.fillStyle = i < 3 && j < 3 ? 'rgba(255,255,255,0.28)' : 'rgba(0,0,0,0.18)';
+      context.fillRect(px + i * u, py + j * u, u, u);
+    }
 }
 
 // Usa el fillStyle y globalAlpha que deja drawBlock()
@@ -307,7 +385,7 @@ function drawBomb(context, x, y, size) {
 }
 
 function drawGrid() {
-  ctx.strokeStyle = GRID_COLORS[theme];
+  ctx.strokeStyle = SKINS[skin].grid || GRID_COLORS[theme];
   ctx.lineWidth = 0.5;
   for (let c = 1; c < COLS; c++) {
     ctx.beginPath();
@@ -545,6 +623,30 @@ themeBtn.addEventListener('click', () => {
   setTheme(theme === 'light' ? 'dark' : 'light');
   themeBtn.blur(); // evita que Space reactive el botón
 });
+
+function setSkin(name) {
+  if (!SKINS[name]) name = 'retro';
+  skin = name;
+  document.documentElement.dataset.skin = name;
+  skinSelect.value = name;
+  try { localStorage.setItem('skin', name); } catch (e) { /* almacenamiento no disponible */ }
+  // El canvas no se repinta solo en pausa o game over
+  if (current) draw();
+  if (next) drawNext();
+}
+
+for (const key of Object.keys(SKINS)) {
+  skinSelect.add(new Option(SKINS[key].label, key));
+}
+
+skinSelect.addEventListener('change', () => {
+  setSkin(skinSelect.value);
+  skinSelect.blur(); // evita que las flechas/Space sigan actuando sobre el select
+});
+
+try {
+  setSkin(localStorage.getItem('skin') || 'retro');
+} catch (e) { setSkin('retro'); }
 
 try {
   if (localStorage.getItem('theme') === 'light') setTheme('light');
