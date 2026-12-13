@@ -90,14 +90,14 @@ body {
   width: 160px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 12px;
   padding-top: 4px;
 }
 
 .panel-section {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .label {
@@ -127,7 +127,7 @@ body {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .controls li {
@@ -235,4 +235,144 @@ kbd {
 
 #theme-toggle:hover {
   border-color: var(--accent);
+}
+
+#theme-toggle:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  border-color: var(--border);
+}
+
+/* ---- Selector de skin ---- */
+.skin-picker {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  /* por encima del overlay: se puede cambiar también en inicio, pausa y game over */
+  position: relative;
+  z-index: 1;
+}
+
+.skin-picker button {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 4px;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.skin-picker button:hover {
+  border-color: var(--accent);
+}
+
+.skin-picker button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--btn-text);
+  font-weight: 700;
+}
+
+/* ---- Skin Neon: fondo negro en cualquier tema ---- */
+:root[data-skin="neon"] {
+  --bg: #000000;
+  --text: #e6f7ff;
+  --accent: #00f0ff;
+  --accent-hover: #7ff8ff;
+  --canvas-bg: #000000;
+  --border: #12485a;
+  --label: #6f8fb0;
+  --muted: #8fa6bd;
+  --kbd-bg: #070712;
+  --kbd-border: #12485a;
+  --kbd-text: #bfefff;
+  --overlay-bg: rgba(0, 0, 0, 0.75);
+  --danger: #ff2bd6;
+  --btn-text: #000000;
+  --shadow: rgba(0, 240, 255, 0.35);
+}
+
+[data-skin="neon"] .title,
+[data-skin="neon"] .value,
+[data-skin="neon"] .start-title,
+[data-skin="neon"] #overlay-title {
+  text-shadow: 0 0 8px currentColor, 0 0 18px currentColor;
+}
+
+[data-skin="neon"] #board,
+[data-skin="neon"] #next-canvas {
+  border-color: var(--accent);
+}
+
+/* ---- Skin Pastel ---- */
+:root[data-skin="pastel"] {
+  --bg: #2b2838;
+  --text: #f3eefa;
+  --accent: #c9b6f2;
+  --accent-hover: #dccdfa;
+  --canvas-bg: #322f42;
+  --border: #4a4660;
+  --label: #a79fc0;
+  --muted: #bcb5d0;
+  --kbd-bg: #3a3650;
+  --kbd-border: #575273;
+  --kbd-text: #e4ddf5;
+  --overlay-bg: rgba(43, 40, 56, 0.75);
+  --danger: #ffadb5;
+  --btn-text: #2b2838;
+  --shadow: rgba(0, 0, 0, 0.35);
+}
+
+:root[data-skin="pastel"][data-theme="light"] {
+  --bg: #fdf4f8;
+  --text: #4a4058;
+  --accent: #7c62b8;
+  --accent-hover: #664da0;
+  --canvas-bg: #fffbfd;
+  --border: #ecd9e6;
+  --label: #8a7799;
+  --muted: #6f6080;
+  --kbd-bg: #f6e9f3;
+  --kbd-border: #dfc6da;
+  --kbd-text: #4a4058;
+  --overlay-bg: rgba(253, 244, 248, 0.8);
+  --danger: #b84a62;
+  --btn-text: #ffffff;
+  --shadow: rgba(124, 98, 184, 0.18);
+}
+
+[data-skin="pastel"] #board,
+[data-skin="pastel"] #next-canvas,
+[data-skin="pastel"] .overlay {
+  border-radius: 14px;
+}
+
+[data-skin="pastel"] button {
+  border-radius: 999px;
+}
+
+/* ---- Skin Pixel art ---- */
+[data-skin="pixel"] body,
+[data-skin="pixel"] button {
+  font-family: 'Courier New', Courier, monospace;
+  font-weight: 700;
+}
+
+[data-skin="pixel"] #board,
+[data-skin="pixel"] #next-canvas,
+[data-skin="pixel"] .overlay,
+[data-skin="pixel"] button,
+[data-skin="pixel"] kbd {
+  border-radius: 0;
+}
+
+[data-skin="pixel"] #board,
+[data-skin="pixel"] #next-canvas {
+  border: 3px solid var(--accent);
+}
+
+[data-skin="pixel"] .title {
+  text-shadow: 4px 4px 0 var(--border);
 }

@@ -90,6 +90,15 @@ Después abre `http://localhost:8000` en el navegador.
 
 El botón **Modo claro / Modo oscuro** del panel lateral cambia el tema (por defecto oscuro). La preferencia se guarda en `localStorage`.
 
+El selector **SKIN** del panel lateral cambia la apariencia completa (tablero, vista previa e interfaz) sin recargar la página, también durante la partida, en pausa o en la pantalla de inicio. La elección se guarda en `localStorage`.
+
+| Skin      | Aspecto                                                       |
+| --------- | ------------------------------------------------------------- |
+| Retro     | Bloques cuadrados de colores planos (por defecto)             |
+| Neon      | Fondo negro y brillo con `shadowBlur`; ignora el tema claro   |
+| Pastel    | Colores suaves y bloques con bordes redondeados               |
+| Pixel art | Textura pixelada sobre cada bloque e interfaz de estilo 8 bits |
+
 ---
 
 ## Cómo funciona
@@ -190,7 +199,7 @@ Algunos parámetros fáciles de tunear en `game.js`:
 | `COLS`         | Columnas del tablero                     | `10`                  |
 | `ROWS`         | Filas del tablero                        | `20`                  |
 | `BLOCK`        | Tamaño en píxeles de cada celda          | `30`                  |
-| `COLORS`       | Paleta de colores por tipo de pieza      | 8 colores             |
+| `SKINS`        | Paleta y función de dibujo de cada skin  | 4 skins               |
 | `BOMB_CHANCE`  | Probabilidad de que salga una bomba      | `0.15`                |
 | `LINE_SCORES`  | Puntos por 1, 2, 3 o 4 líneas eliminadas | `[0,100,300,500,800]` |
 | `dropInterval` | Velocidad inicial de caída en ms         | `1000`                |
