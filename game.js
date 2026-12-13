@@ -50,6 +50,12 @@ const themeBtn = document.getElementById('theme-toggle');
 const startScreen = document.getElementById('start-screen');
 const startBtn = document.getElementById('start-btn');
 const bombsToggle = document.getElementById('bombs-toggle');
+const pauseMenu = document.getElementById('pause-menu');
+const resumeBtn = document.getElementById('resume-btn');
+const pauseRestartBtn = document.getElementById('pause-restart-btn');
+const controlsBtn = document.getElementById('controls-btn');
+const pauseControls = document.getElementById('pause-controls');
+const startLevelSelect = document.getElementById('start-level');
 
 // El tema es una preferencia, no estado de partida: init() no lo reinicia.
 let theme = 'dark';
@@ -57,8 +63,14 @@ let theme = 'dark';
 // Los fija la pantalla de inicio, antes de init()
 let bombsEnabled = false;
 let waitingStart = true;
+// Preferencia del menú de pausa: sobrevive a init()
+let startLevel = 1;
 
 let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
+
+function speedFor(lvl) {
+  return Math.max(100, 1000 - (lvl - 1) * 90);
+}
 
 function createBoard() {
   return Array.from({ length: ROWS }, () => new Array(COLS).fill(0));
@@ -138,8 +150,8 @@ function clearLines() {
   if (cleared) {
     lines += cleared;
     score += (LINE_SCORES[cleared] || 0) * level;
-    level = Math.floor(lines / 10) + 1;
-    dropInterval = Math.max(100, 1000 - (level - 1) * 90);
+    level = startLevel + Math.floor(lines / 10);
+    dropInterval = speedFor(level);
     updateHUD();
   }
 }
@@ -297,13 +309,17 @@ function togglePause() {
   if (gameOver) return;
   paused = !paused;
   if (!paused) {
+    pauseMenu.classList.add('hidden');
+    if (document.activeElement) document.activeElement.blur();
     lastTime = performance.now();
     loop(lastTime);
   } else {
     cancelAnimationFrame(animId);
-    overlayTitle.textContent = 'PAUSA';
-    overlayScore.textContent = '';
-    overlay.classList.remove('hidden');
+    pauseControls.classList.add('hidden');
+    controlsBtn.setAttribute('aria-expanded', 'false');
+    startLevelSelect.value = String(startLevel);
+    pauseMenu.classList.remove('hidden');
+    resumeBtn.focus();
   }
 }
 
@@ -328,16 +344,17 @@ function init() {
   board = createBoard();
   score = 0;
   lines = 0;
-  level = 1;
+  level = startLevel;
   paused = false;
   gameOver = false;
-  dropInterval = 1000;
+  dropInterval = speedFor(level);
   dropAccum = 0;
   lastTime = performance.now();
   next = randomPiece();
   spawn();
   updateHUD();
   overlay.classList.add('hidden');
+  pauseMenu.classList.add('hidden');
   cancelAnimationFrame(animId);
   animId = requestAnimationFrame(loop);
 }
@@ -346,12 +363,17 @@ function showStartScreen() {
   waitingStart = true;
   cancelAnimationFrame(animId);
   overlay.classList.add('hidden');
+  pauseMenu.classList.add('hidden');
   startScreen.classList.remove('hidden');
 }
 
 document.addEventListener('keydown', e => {
   if (waitingStart) return;
-  if (e.code === 'KeyP') { togglePause(); return; }
+  if (e.code === 'KeyP' || e.code === 'Escape') {
+    if (!e.repeat) togglePause();
+    return;
+  }
+  // Con el menú de pausa abierto, el teclado no mueve la pieza
   if (paused || gameOver) return;
   switch (e.code) {
     case 'ArrowLeft':
@@ -376,6 +398,24 @@ document.addEventListener('keydown', e => {
 });
 
 restartBtn.addEventListener('click', showStartScreen);
+
+for (let l = 1; l <= 10; l++) startLevelSelect.add(new Option(l, l));
+
+resumeBtn.addEventListener('click', togglePause);
+
+pauseRestartBtn.addEventListener('click', () => {
+  pauseRestartBtn.blur();
+  init();
+});
+
+controlsBtn.addEventListener('click', () => {
+  const show = pauseControls.classList.toggle('hidden') === false;
+  controlsBtn.setAttribute('aria-expanded', String(show));
+});
+
+startLevelSelect.addEventListener('change', () => {
+  startLevel = Number(startLevelSelect.value);
+});
 
 startBtn.addEventListener('click', () => {
   bombsEnabled = bombsToggle.checked;
