@@ -202,6 +202,60 @@ kbd {
   accent-color: var(--accent);
 }
 
+#pause-title {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  color: var(--danger);
+}
+
+.menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+}
+
+.menu-list.hidden {
+  display: none;
+}
+
+.level-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.level-option select {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 14px;
+}
+
+.hint {
+  font-size: 11px;
+  color: var(--text);
+  opacity: 0.6;
+}
+
+.controls-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 14px;
+  color: var(--text);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#pause-menu button,
 #restart-btn,
 #start-btn {
   margin-top: 8px;
@@ -217,6 +271,7 @@ kbd {
   transition: background 0.15s;
 }
 
+#pause-menu button:hover,
 #restart-btn:hover,
 #start-btn:hover {
   background: var(--accent-hover);
