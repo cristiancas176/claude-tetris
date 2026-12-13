@@ -103,6 +103,7 @@ Define la estructura visual:
 - Un `<canvas id="board">` de **300 × 600** píxeles donde se renderiza el tablero.
 - Un panel lateral con `SCORE`, `LINES`, `LEVEL`, vista de la siguiente pieza y la lista de controles.
 - Un overlay para los estados **PAUSA** y **GAME OVER**.
+- Tabla de records local (`localStorage`, clave `tetris-records`): top 5 con nombre, mejor combo (cierres de línea consecutivos) y líneas máximas. Se muestra en la pantalla de inicio y en el game over (resalta tu posición); la pantalla de inicio tiene un botón para resetearla.
 
 ### 2. `style.css`
 
