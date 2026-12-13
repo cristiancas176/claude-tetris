@@ -43,6 +43,7 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Sistema de puntuación** clásico de Tetris (100 / 300 / 500 / 800 multiplicado por nivel).
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
 - **Pausa** y **Game Over** con opción de reinicio.
+- **Récords locales** (guardados en `localStorage`): top 5 puntuaciones con nombre, que se pide al terminar si la puntuación entra en la tabla (si reinicias sin guardar, se guarda igualmente). También se registran el mejor combo (piezas consecutivas que limpian líneas) y el máximo de líneas en una partida. Se muestran en la pantalla de inicio y en Game Over, con un botón para borrarlos.
 - **Power-up bomba** (opcional, se elige en la pantalla de inicio antes de cada partida): con una probabilidad del 15 % cae una bomba de 1 celda que, al fijarse, destruye el área 3×3 a su alrededor. Suma 10 puntos por bloque destruido, multiplicado por el nivel.
 
 ---
