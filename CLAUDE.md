@@ -27,6 +27,7 @@ All logic lives in `game.js`, loaded as a classic script (not a module) at the e
 - **Piece lifecycle:** `lockPiece()` → `merge()` → `clearLines()` → `spawn()`; `spawn()` calls `endGame()` if the new piece already collides. `lockPiece()` is reached from the `requestAnimationFrame` loop, soft drop and hard drop.
 - **Loop control:** `loop()` schedules the next frame unconditionally after running. `endGame()` and `togglePause()` can only cancel an already scheduled frame, so when `endGame()` is triggered from inside `loop()` (via gravity), the cancel does not stop it.
 - **Rendering:** `draw()` repaints the whole board every frame; the next-piece canvas is redrawn only in `spawn()`. The HUD is not bound to state: call `updateHUD()` after changing score, lines or level.
+- **Records:** `records` (top 5, `bestCombo`, `maxLines`) persists in `localStorage` under `tetris-records` and is not reset by `init()`. `renderRecords()` builds the same block into `#start-records` and `#overlay-records`; player names go in via `textContent` only. `combo` is updated in `clearLines()`, so it counts consecutive locks that clear lines.
 - **Overlay:** pause and game over share `#overlay` (including the restart button), toggled with the `hidden` class.
 
 ## Coupled values

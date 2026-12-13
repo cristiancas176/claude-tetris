@@ -55,6 +55,7 @@
           Activar bombas 💣 (destruyen 3x3)
         </label>
         <button id="start-btn" type="button">Jugar</button>
+        <div id="start-records" class="records"></div>
       </div>
     </div>
 
@@ -62,6 +63,13 @@
       <div class="overlay-box">
         <p id="overlay-title">GAME OVER</p>
         <p id="overlay-score"></p>
+        <p id="record-msg" class="hidden" role="status"></p>
+        <form id="record-form" class="hidden">
+          <input type="text" id="record-name" maxlength="12" placeholder="Tu nombre"
+                 aria-label="Nombre del jugador" autocomplete="off" />
+          <button type="submit">Guardar</button>
+        </form>
+        <div id="overlay-records" class="records"></div>
         <button id="restart-btn">Reiniciar</button>
       </div>
     </div>
